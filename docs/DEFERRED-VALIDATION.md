@@ -1,11 +1,25 @@
 # Deferred validation
 
+## Conversion run 2026-11-13 (SoftwareFactory 0.1.1)
+
+Dirty Mode construction is historical. This section records commands that actually ran on the local source tree. A row stays open when any part of its command did not pass. Live Jev/LLM/B3 calls, Roy's held-out sample, browser UI, and Supabase/Bolt deployment were not run.
+
+| Check | Command | Result |
+|---|---|---|
+| Install | `npm install --package-lock-only` then `npm ci` | Passed. Lockfile added. 239 packages installed. |
+| Unit tests | `npm test` (vitest 2.1.3) | Passed. 32 files, 468 tests. |
+| Runner build | `npm run build:runner` | Passed. Wrote gitignored `public/policy-runner.mjs`. |
+| Synthetic runner | `node public/policy-runner.mjs --dir` on 8 generated posix fixtures | Two fresh processes, identical stdout, status Gap, exit 0. |
+| Typecheck | `npm run typecheck` | Failed. TS6306 and TS6310 on `tsconfig.node.json` (see D-20). |
+| Lint | `npm run lint` | Failed. 54 errors. Not closed. |
+| Full Vite build, eval, browser, live providers, deploy | not run | Still pending. |
+
 ## M8 final source construction (runtime unverified)
 
 | # | What | Why deferred | Exact command or steps | Outcome |
 |---|---|---|---|---|
-| D-M8-1 | Bundle/runner/eval/ledger tests and strict types/lint | Written but never run; no dependency installation in Dirty Mode | After D-19: `npx vitest run tests/bundle.test.ts tests/runner.test.ts tests/eval.test.ts tests/ledger.test.ts`; `npm run typecheck && npm run lint` | pending |
-| D-M8-2 | Bundled Node20 ESM runner and Vite asset | Build script never executed; dependency resolution and asset copying assumed | `npm run build`; inspect runner imports for node:* only, then copy an export into an empty directory and run with Node20 and no node_modules/network; exercise exit 0/1/2 and malformed/oversized files | pending |
+| D-M8-1 | Bundle/runner/eval/ledger tests and strict types/lint | Written but never run; no dependency installation in Dirty Mode | After D-19: `npx vitest run tests/bundle.test.ts tests/runner.test.ts tests/eval.test.ts tests/ledger.test.ts`; `npm run typecheck && npm run lint` | 2026-11-13: those four vitest files passed inside `npm test`. Typecheck and lint still fail. Open. |
+| D-M8-2 | Bundled Node20 ESM runner and Vite asset | Build script never executed; dependency resolution and asset copying assumed | `npm run build`; inspect runner imports for node:* only, then copy an export into an empty directory and run with Node20 and no node_modules/network; exercise exit 0/1/2 and malformed/oversized files | 2026-11-13: `npm run build:runner` passed and the runner evaluated a synthetic bundle (Gap, exit 0, two identical runs) on Node v24.18.0. Full `npm run build`, exit 1, and strict exit 2 were not exercised on the CLI. Open. |
 | D-M8-3 | Export UI, same-origin fetch and zip bytes | TSX inspected only; no browser or download occurred | `npm run build:runner`, then authorized dev server: missing/404/HTML/empty runner fails; current Fail/Gap downloads visibly; editing during asset fetch stales export; unzip and verify every final-file hash including report | pending |
 | D-M8-4 | Offline dev evaluation | No dataset evaluation was run; placeholder contains no measured output | `npm run eval`; verify frozen hashes, named mismatches, k/n and N/A, comparisons, classifier false compiles, metadata hashes and B3 not-yet-measured status. Review actual failures before publishing claims | pending |
 | D-M8-5 | Held-out owner sample and once/rerun gate | Requires Roy's actual review and later authorization; no receipt was authored | Roy authorizes `npm run eval -- --sample-heldout`; review the 20 rows against RUBRIC, append matching owner-review event only after approval, close D-29, then `npm run eval -- --split heldout`; retry requires --rerun-reason. Inspect crash-left locks before manual recovery | pending |
@@ -23,9 +37,7 @@
 | D-M4-4 | Large fixture byte test and sensitivity performance | Tests include 1,500 multibyte commands and 2,001-row overflow; delete-one sensitivity is bounded but untimed | Run D-M4-1 on the target, then D-17. Confirm overflow returns structured errors, no truncation, and no fake tool receives a deny/ask | pending |
 | D-M4-5 | Source coverage reconstruction from imports | Without original answers the runner can detect missing Q01–Q12 or surviving free-text sources, but cannot infer a free-text line deleted from every policy field. Q01 consumers are inferred from path/root match fields | Review this limitation during M8 import/export integration; test missing dispositions, orphan rules/manual markers and null-rule witnesses. Keep original draft line visibility in M6 | pending |
 
-This project is being built in **Dirty Mode**: source only, static checks only. Nothing below has run. A row leaves
-this list only when its command has actually been executed and its outcome recorded (with the date) in the
-"Outcome" column. Until then, nothing it covers may be described as "tested" or "working".
+The 2026-10-24 Dirty Mode rule was: source only, static checks only, and nothing below had run. That sentence is historical. The conversion section above records what ran on 2026-11-13. A row leaves this list only when its command has actually been executed and its outcome recorded (with the date) in the "Outcome" column. Until then, nothing it covers may be described as fully tested.
 
 Static checks that *were* performed during construction (source inspection, `JSON.parse` of data files, a
 type-strip + `node --check` syntax parse of erasable `.ts` files, SHA-256 of data files with `node:crypto`) are
@@ -35,12 +47,12 @@ recorded in the milestone reports, not here.
 
 | # | What | Why deferred | Exact command or steps | Outcome |
 |---|---|---|---|---|
-| D-1 | All vitest suites, ESLint and the type checker | Written, never executed (no install in Dirty Mode; tsc/eslint not available locally) | `npm ci && npm run typecheck && npm run lint && npm test`; fix every failure | pending |
+| D-1 | All vitest suites, ESLint and the type checker | Written, never executed (no install in Dirty Mode; tsc/eslint not available locally) | `npm ci && npm run typecheck && npm run lint && npm test`; fix every failure | 2026-11-13: `npm ci` and `npm test` passed (468 tests). `npm run typecheck` failed TS6306/TS6310. `npm run lint` failed with 54 errors. Open. |
 | D-2 | Build (Vite + esbuild runner) | Never run | `npm run build`; confirm `public/policy-runner.mjs` and `dist/policy-runner.mjs` exist and `dist/index.html` loads | pending |
-| D-3 | Runner is dependency-free | Assumed from the esbuild config (M8) | Inspect `dist/policy-runner.mjs` for any import that is not `node:*`; copy it with an exported bundle into an empty directory and run `node policy-runner.mjs` with Node 20, no `node_modules`, network disabled | pending |
+| D-3 | Runner is dependency-free | Assumed from the esbuild config (M8) | Inspect `dist/policy-runner.mjs` for any import that is not `node:*`; copy it with an exported bundle into an empty directory and run `node policy-runner.mjs` with Node 20, no `node_modules`, network disabled | 2026-11-13: `public/policy-runner.mjs` ran on a synthetic bundle. Full Vite `dist/` copy and an import audit were not recorded. Open. |
 | D-4 | Normaliser and guard vs the gold dev set | Source-inspected only; runtime behaviour unverified | `npm run eval -- --split dev`; fix; record named failures in `results/results.md` | pending |
 | D-5 | Held-out published number | Not run | Roy reviews a 20-row sample of the held-out gold; thresholds and B4 frozen and hashed; then exactly one `npm run eval -- --split heldout`; confirm manifest hashes match and the run is appended to `results/heldout-runs.jsonl` | pending |
-| D-6 | Runner exit codes | Test source written for `main()`, never executed; real CLI never run | Run `npm test` (runner tests), then on a real exported bundle: unchanged → exit 0; flip one expected verdict in `fixtures.json` → 1; corrupt `policy.json` → 1 with a structured error; a Gap with `--strict` → 2 | pending |
+| D-6 | Runner exit codes | Test source written for `main()`, never executed; real CLI never run | Run `npm test` (runner tests), then on a real exported bundle: unchanged → exit 0; flip one expected verdict in `fixtures.json` → 1; corrupt `policy.json` → 1 with a structured error; a Gap with `--strict` → 2 | 2026-11-13: `tests/runner.test.ts` passed, including strict Gap exit 2 and Fail exit 1 through `main()`. The built CLI on an 8-fixture synthetic bundle returned Gap and exit 0 twice. CLI Fail and `--strict` were not re-run. Open. |
 | D-7 | Browser UI and approvals journey | Never rendered | `npm run dev` with no `.env`; walk PLAN/Claude §1.3 in mock mode: load sample answers, compile, free text, fixtures, replay, report, acknowledge, edit Q12 (approvals stale, export disabled), re-replay, export; reload (drafts survive); import an oversized and an invalid JSON file (structured errors) | pending |
 | D-8 | Migrations | Never applied (not written until M7) | Bolt applies `supabase/migrations/20261024210000_model_call_log.sql` then `20261024210100_quota_rpcs.sql` to a fresh Bolt Database; verify tables, RLS enabled, policies, and that RPC execute is granted only to `service_role` | pending |
 | D-9 | Quota RPC concurrency and idempotency | Untested | Against the applied schema: parallel reservations from two users at the global cap (exactly the cap succeeds); duplicate `request_id` with the same digest; a crash after reserve stays charged; user B cannot finish user A's reservation | pending |
@@ -53,7 +65,7 @@ recorded in the milestone reports, not here.
 | D-16 | Deno edge function dependencies | Pinned imports assumed resolvable; ESLint ignores `supabase/functions/**` | `deno check supabase/functions/classify-line/index.ts` and `deno lint supabase/functions` when Deno is available; confirm no import from `src/` or another function | pending |
 | D-17 | Sensitivity performance | ≤ 200 × 2,000 guard calls assumed fast enough | Time delete-one sensitivity in the browser on a 200-rule / 2,000-fixture policy; move to a Web Worker only if it exceeds ~2 s | pending |
 | D-18 | CORS origin | Assumed app origin | After hosting is chosen, set the function's allow-list to the deployed origin and re-run the CORS part of D-10 | pending |
-| D-19 | `package-lock.json` | Cannot be produced without an install | `npm install --package-lock-only` (resolves the exact pinned versions in `package.json`), commit the lockfile, then `npm ci` | pending |
+| D-19 | `package-lock.json` | Cannot be produced without an install | `npm install --package-lock-only` (resolves the exact pinned versions in `package.json`), commit the lockfile, then `npm ci` | 2026-11-13: lockfile written and `npm ci` installed from it. The lockfile is committed with the conversion record. |
 
 ## Added during construction (M1)
 

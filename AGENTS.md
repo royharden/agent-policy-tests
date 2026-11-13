@@ -1,7 +1,8 @@
 # Agent instructions: agent-policy-tests
 
-Product repo for the Agent NOT-List Builder (S21). Local git only; no remote, never pushed. Build plan and contracts
-live outside this repo (`../PLAN.md`, `../CONTRACTS.md`); this file states the rules that travel with the code.
+Product repo for the Agent NOT-List Builder (S21). Coordination, SoftwareFactory continuation, and private chat exports live in the parent folder (`../START.md`, `../AGENTS.md`, `../CURRENT-WORK.md`). Do not copy those transcripts or credentials into this repo. Do not push. An `origin` remote already exists; leave it unused.
+
+The "no remote" and "none of these commands has been run" sentences below are historical as of 2026-10-24. On 2026-11-13, `npm ci` and `npm test` passed here. `npm run typecheck` and `npm run lint` still fail and stay deferred. Live providers, the held-out owner sample, and Supabase/Bolt deployment were not run.
 
 ## Synthetic data and no real actions (binding)
 
@@ -26,7 +27,7 @@ live outside this repo (`../PLAN.md`, `../CONTRACTS.md`); this file states the r
 - `eval/` — gold data and the eval command; `eval/gold/**` is frozen once its manifest has `frozen_at`.
 - `docs/DEFERRED-VALIDATION.md` — everything not yet executed, with the exact command to run it.
 
-## Commands (none has been run yet; see docs/DEFERRED-VALIDATION.md)
+## Commands (2026-10-24 note that none had been run is historical; see docs/DEFERRED-VALIDATION.md)
 
 `npm ci` · `npm run dev` · `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` · `npm run eval`
 
