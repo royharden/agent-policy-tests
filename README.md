@@ -3,18 +3,18 @@
 Turn a questionnaire and an agent's NOT lines into structured policy rules, generated tests and an exportable runner.
 Review what is executable, what is blocked and what still needs a human.
 
-**Source constructed; never installed, built, tested or run.** This is a Dirty Mode source delivery. No runtime,
-browser, evaluation, model-call or infrastructure result is claimed. The lockfile is still absent. All pending work
-has exact activation steps in [DEFERRED-VALIDATION.md](docs/DEFERRED-VALIDATION.md); [results/results.md](results/results.md)
-is an unmeasured placeholder. Coding agents wrote this source; source inspection and syntax parsing are the only
-checks performed. Type checking, lint, tests and independent runtime validation remain pending.
+**Status (verified 2026-11-28 on Node v24):** dependencies are pinned in a committed `package-lock.json`;
+`npm ci` and `npm test` pass (468 tests in 32 files); `npm run build:runner` builds the standalone runner (a 2026-11-13
+run evaluated a synthetic bundle with it). `npm run typecheck` still fails (TS6306/TS6310 on `tsconfig.node.json`)
+and `npm run lint` reports 54 errors, so the full `npm run build` is open. No browser, evaluation, model-call or
+infrastructure result is claimed; [results/results.md](results/results.md) is an unmeasured placeholder. Remaining
+steps are in [DEFERRED-VALIDATION.md](docs/DEFERRED-VALIDATION.md).
 
-## Later local activation
+## Local use
 
-Node 20+ and npm are intended. After the owner opens the runtime-validation phase, from this repository:
+Node 20+ and npm. From this repository:
 
 ```sh
-npm install --package-lock-only   # D-19: resolve/record exact pinned dependencies; review and commit the lockfile
 npm ci
 npm run typecheck
 npm run lint
@@ -24,7 +24,7 @@ npm run dev                      # use the machine's assigned local port when st
 npm run eval                     # offline dev evaluation; not held-out, no keys/network
 ```
 
-These commands have not run and may expose source/dependency issues. The mock journey requires no account or key.
+`npm ci`, `npm test` and `npm run build:runner` pass; typecheck, lint and full build are open. The mock journey requires no account or key.
 `npm run dev` alone does not generate the runner asset; build it with `npm run build:runner` before downloading a
 bundle from dev mode. Missing/non-success/empty runner responses produce an explicit export error.
 
@@ -73,7 +73,7 @@ copying .env.example explicitly selects mock. Remote mode requires explicit opt-
 Bolt Database is the selected backend path. Migrations, JWT-protected classify-line, quota RPCs and browser adapter
 exist as source only. Anonymous auth support, RLS/isolation, CORS, quota behavior and provider contracts have no
 execution receipts. [BOLT-HANDOFF.md](BOLT-HANDOFF.md) is the single infrastructure inventory and inspection prompt.
-No cloud resources, GitHub remote, deployment or publication were created.
+No cloud resources or deployment were created.
 
 Only a future authorized `--live` eval reads shell `TYPESAFE_API_KEY`/`ANTHROPIC_API_KEY`; no credential file is read.
 It requires dated model/price verification, dev-calibrated thresholds for live held-out and durable pre-call reservations
